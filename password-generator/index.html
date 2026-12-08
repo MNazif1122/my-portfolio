@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #07152e;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.container {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 25px;
+    background: #10172d;
+    border: 2px solid #174b77;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 0 20px #063c68;
+}
+
+h2 {
+    color: #22c7f2;
+}
+
+.subtitle {
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+#password {
+    width: 100%;
+    padding: 20px;
+    background: #050b19;
+    border: 2px solid #168bd0;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #079dd4, #13c5d5);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.options {
+    margin: 20px;
+    text-align: center;
+}
+
+.options label {
+    display: block;
+    margin: 18px;
+    font-size: 17px;
+}
+
+input[type="checkbox"] {
+    accent-color: #079dd4;
+    width: 18px;
+    height: 18px;
+}
+
+.length {
+    margin-top: 30px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #12bde0;
+}
+
+#length {
+    width: 100px;
+    padding: 10px;
+    margin: 15px;
+    background: #050b19;
+    color: white;
+    border: 2px solid #168bd0;
+    border-radius: 8px;
+    font-size: 17px;
+    text-align: center;
+}
+
+#strength {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+#strengthBar {
+    height: 12px;
+    background: #29394a;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#strengthFill {
+    height: 100%;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.history {
+    margin-top: 35px;
+}
+
+#historyList {
+    background: #050b19;
+    padding: 15px;
+    border-radius: 12px;
+    min-height: 45px;
+    overflow-wrap: anywhere;
+}
+
+#count {
+    color: #62e99b;
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Password Generator 🔐</h2>
+
+    <p class="subtitle">
+        Create a strong and secure password
+    </p>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Your password"
+        readonly
+    >
+
+    <button onclick="togglePassword()">
+        Show/Hide Password
+    </button>
+
+    <div class="options">
+
+        <label>
+            <input type="checkbox" id="capital" checked>
+            Capital Letters
+        </label>
+
+        <label>
+            <input type="checkbox" id="small" checked>
+            Small Letters
+        </label>
+
+        <label>
+            <input type="checkbox" id="numbers" checked>
+            Numbers
+        </label>
+
+        <label>
+            <input type="checkbox" id="special" checked>
+            Special Characters
+        </label>
+
+    </div>
+
+    <div class="length">
+
+        <h3>Choose Password Length:</h3>
+
+        <input
+            type="range"
+            id="slider"
+            min="4"
+            max="50"
+            value="12"
+        >
+
+        <br>
+
+        <input
+            type="number"
+            id="length"
+            min="4"
+            max="50"
+            value="12"
+        >
+
+    </div>
+
+    <h3 id="strength">
+        Password Strength: None
+    </h3>
+
+    <div id="strengthBar">
+        <div id="strengthFill"></div>
+    </div>
+
+    <button onclick="generatePassword()">
+        Generate Password
+    </button>
+
+    <button onclick="copyPassword()">
+        Copy Password
+    </button>
+
+    <button onclick="clearPassword()">
+        Clear Password
+    </button>
+
+    <div class="history">
+
+        <h2>Password History</h2>
+
+        <p id="count">Passwords Generated: 0</p>
+
+        <div id="historyList"></div>
+
+        <button onclick="clearHistory()">
+            Clear History
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let generatedCount = 0;
+let history = [];
+
+const slider = document.getElementById("slider");
+const lengthInput = document.getElementById("length");
+
+slider.addEventListener("input", function() {
+    lengthInput.value = slider.value;
+});
+
+lengthInput.addEventListener("input", function() {
+    if (lengthInput.value !== "") {
+        slider.value = Math.max(
+            4,
+            Math.min(50, Number(lengthInput.value))
+        );
+    }
+});
+
+function randomNumber(max) {
+    const values = new Uint32Array(1);
+    const limit = Math.floor(4294967296 / max) * max;
+
+    do {
+        crypto.getRandomValues(values);
+    } while (values[0] >= limit);
+
+    return values[0] % max;
+}
+
+function generatePassword() {
+
+    const capital = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const small = "abcdefghijklmnopqrstuvwxyz";
+    const numbers = "0123456789";
+    const special = "!@#$%^&*()_+-=[]{}?";
+
+    let characters = "";
+    let required = [];
+
+    if (document.getElementById("capital").checked) {
+        characters += capital;
+        required.push(capital[randomNumber(capital.length)]);
+    }
+
+    if (document.getElementById("small").checked) {
+        characters += small;
+        required.push(small[randomNumber(small.length)]);
+    }
+
+    if (document.getElementById("numbers").checked) {
+        characters += numbers;
+        required.push(numbers[randomNumber(numbers.length)]);
+    }
+
+    if (document.getElementById("special").checked) {
+        characters += special;
+        required.push(special[randomNumber(special.length)]);
+    }
+
+    if (characters === "") {
+        alert("Please select at least one option!");
+        return;
+    }
+
+    const length = Math.max(
+        4,
+        Math.min(50, Number(lengthInput.value) || 12)
+    );
+
+    lengthInput.value = length;
+    slider.value = length;
+
+    if (required.length > length) {
+        alert("Password length is too short for your selected options.");
+        return;
+    }
+
+    let passwordArray = [...required];
+
+    while (passwordArray.length < length) {
+        passwordArray.push(
+            characters[randomNumber(characters.length)]
+        );
+    }
+
+    // Shuffle the password
+    for (let i = passwordArray.length - 1; i > 0; i--) {
+        const j = randomNumber(i + 1);
+        [passwordArray[i], passwordArray[j]] =
+            [passwordArray[j], passwordArray[i]];
+    }
+
+    const password = passwordArray.join("");
+
+    document.getElementById("password").value = password;
+
+    generatedCount++;
+
+    history.unshift(password);
+
+    history = history.slice(0, 5);
+
+    document.getElementById("count").innerText =
+        "Passwords Generated: " + generatedCount;
+
+    showHistory();
+
+    checkStrength(length, characters.length);
+}
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+}
+
+async function copyPassword() {
+
+    const password = document.getElementById("password").value;
+
+    if (!password) {
+        alert("Generate a password first!");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(password);
+        alert("Password copied!");
+    } catch (error) {
+        alert("Copy is unavailable here. Please select and copy the password manually.");
+    }
+}
+
+function clearPassword() {
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("strength").innerText =
+        "Password Strength: None";
+
+    document.getElementById("strengthFill").style.width = "0%";
+}
+
+function checkStrength(length, poolSize) {
+
+    let score = 0;
+
+    if (length >= 8) score++;
+    if (length >= 12) score++;
+    if (length >= 16) score++;
+    if (poolSize >= 60) score++;
+
+    const levels = [
+        ["Weak", 25, "#ff4444"],
+        ["Fair", 50, "#ffae00"],
+        ["Strong", 75, "#20c997"],
+        ["Very Strong", 100, "#00e676"]
+    ];
+
+    const level = levels[score - 1] || levels[0];
+
+    document.getElementById("strength").innerText =
+        "Password Strength: " + level[0];
+
+    document.getElementById("strengthFill").style.width =
+        level[1] + "%";
+
+    document.getElementById("strengthFill").style.background =
+        level[2];
+}
+
+function showHistory() {
+
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    history.forEach(function(item) {
+
+        const entry = document.createElement("p");
+
+        entry.textContent = "••••••••••••";
+
+        list.appendChild(entry);
+
+    });
+}
+
+function clearHistory() {
+
+    history = [];
+    generatedCount = 0;
+
+    document.getElementById("count").innerText =
+        "Passwords Generated: 0";
+
+    document.getElementById("historyList").innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
