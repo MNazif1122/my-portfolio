@@ -1,0 +1,9 @@
+.profile-pic {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #00c6ff;
+  display: block;
+  margin: 0 auto 15px auto;
+}
