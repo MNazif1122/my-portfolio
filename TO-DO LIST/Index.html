@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List - Yussif M Nazif</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #0f172a; min-height: 100vh; display: flex; justify-content: center; padding: 20px; }
+.container { background: white; width: 100%; max-width: 500px; border-radius: 20px; padding: 30px; height: fit-content; margin-top: 40px; }
+h1 { text-align: center; color: #0f172a; margin-bottom: 5px; }
+p { text-align: center; color: #64748b; margin-bottom: 20px; font-size: 14px; }
+.input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+input { flex: 1; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; outline: none; }
+input:focus { border-color: #2563eb; }
+button.add { background: #2563eb; color: white; border: none; padding: 0 22px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+button.add:hover { background: #1d4ed8; }
+ul { list-style: none; }
+li { display: flex; align-items: center; gap: 10px; padding: 14px; background: #f8fafc; border-radius: 12px; margin-bottom: 10px; }
+li.done span { text-decoration: line-through; color: #94a3b8; }
+li span { flex: 1; font-size: 16px; }
+li button { border: none; cursor: pointer; font-size: 18px; background: none; }
+.check { font-size: 20px; }
+.delete { color: #ef4444; }
+.empty { text-align: center; color: #94a3b8; padding: 20px; }
+.back { display: block; text-align: center; margin-top: 20px; color: #2563eb; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>✅ My To-Do List</h1>
+<p>Stay organized - by Yussif M Nazif</p>
+<div class="input-row">
+<input type="text" id="taskInput" placeholder="Add a new task...">
+<button class="add" onclick="addTask()">Add</button>
+</div>
+<ul id="taskList"></ul>
+<a class="back" href="https://mnazif1122.github.io/my-portfolio/">← Back to Portfolio</a>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); render(); }
+function render() {
+  let list = document.getElementById('taskList');
+  if(tasks.length === 0){ list.innerHTML = '<div class="empty">No tasks yet. Add one above! 🎉</div>'; return; }
+  list.innerHTML = tasks.map((t,i) => `<li class="${t.done?'done':''}"><button class="check" onclick="toggle(${i})">${t.done?'✅':'⬜'}</button><span>${t.text}</span><button class="delete" onclick="removeTask(${i})">🗑️</button></li>`).join('');
+}
+function addTask(){
+  let input = document.getElementById('taskInput');
+  let text = input.value.trim();
+  if(!text) return;
+  tasks.push({text: text, done: false});
+  input.value = '';
+  save();
+}
+function toggle(i){ tasks[i].done = !tasks[i].done; save(); }
+function removeTask(i){ tasks.splice(i,1); save(); }
+document.getElementById('taskInput').addEventListener('keypress', function(e){ if(e.key==='Enter') addTask(); });
+render();
+</script>
+</body>
+</html> 
